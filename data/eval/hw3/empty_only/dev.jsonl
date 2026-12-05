@@ -1,0 +1,12 @@
+{"document_id":"empty-dev-01","text":"Can a streaming decoder retain punctuation?","triples":[]}
+{"document_id":"empty-dev-02","text":"What could a reviewer infer from a raw confusion matrix?","triples":[]}
+{"document_id":"empty-dev-03","text":"Should we compare recursive segmentation with a fixed-width window?","triples":[]}
+{"document_id":"empty-dev-04","text":"Please compare character runs and byte runs on the first input.","triples":[]}
+{"document_id":"empty-dev-05","text":"Check the spacing of section labels. Flag any unexpected repetition.","triples":[]}
+{"document_id":"empty-dev-06","text":"List candidate strategies for aligning tabular captions.","triples":[]}
+{"document_id":"empty-dev-07","text":"Candidate topics\n- Embedding norms\n- Sparse indexing\n- Annotation effort","triples":[]}
+{"document_id":"empty-dev-08","text":"Appendix: prompts for reviewer calibration","triples":[]}
+{"document_id":"empty-dev-09","text":"Draft agenda\nSource boundaries / paragraph length / diagram legibility","triples":[]}
+{"document_id":"empty-dev-10","text":"Proposed comparison: token windows versus sentence windows.","triples":[]}
+{"document_id":"empty-dev-11","text":"Examples to collect: headings, table notes, short definitions.","triples":[]}
+{"document_id":"empty-dev-12","text":"If the import log is available, check it for missing section markers.","triples":[]}
