@@ -1,0 +1,16 @@
+{
+  "base_model": "Qwen/Qwen3-1.7B",
+  "base_revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+  "b0_model": "Qwen/Qwen3-4B-Instruct-2507",
+  "b0_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "seed": 42,
+  "epochs": 2,
+  "microbatch": 1,
+  "gradient_accumulation": 8,
+  "max_sequence_tokens": 2048,
+  "max_new_tokens": 1600,
+  "learning_rate": 0.0002,
+  "lora_rank": 16,
+  "lora_alpha": 32,
+  "lora_dropout": 0.05
+}

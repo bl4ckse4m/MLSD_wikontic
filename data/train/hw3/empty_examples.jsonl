@@ -1,0 +1,24 @@
+{"document_id":"3649e451188f8016","text":"Could a smaller batch change the precision of the reported measurements?","triples":[]}
+{"document_id":"7c8f11f45eaef06d","text":"Is it possible to sort references without author identifiers?","triples":[]}
+{"document_id":"2061e70d2ae6c08e","text":"Which representations could work for aliases in a citation index?","triples":[]}
+{"document_id":"ba10a6aa25016809","text":"Would a second pass help resolve terminology in a noisy transcript?","triples":[]}
+{"document_id":"a69809c8336d1364","text":"When should a parser skip a delimiter? How would we test that choice?","triples":[]}
+{"document_id":"2f21866e6fe24835","text":"Why would a reader prefer a sidebar to a separate appendix?","triples":[]}
+{"document_id":"59716bd2e94113a6","text":"Could quantization influence the agreement between two runs?","triples":[]}
+{"document_id":"1049718920be53e2","text":"How might we estimate the uncertainty in a small corpus?","triples":[]}
+{"document_id":"f57fe007e684eb30","text":"Include a copy of the input record with each annotation.","triples":[]}
+{"document_id":"fdda20433440cbf7","text":"Open the source file and locate the first table. Note its heading.","triples":[]}
+{"document_id":"94916fd96accbada","text":"Estimate the number of named entities before choosing a segmentation strategy.","triples":[]}
+{"document_id":"0957362c39961e26","text":"Label the examples independently. Discuss only the disagreements afterward.","triples":[]}
+{"document_id":"e44201e962e3aa2d","text":"If the archive can be opened, inspect the metadata before exporting the records.","triples":[]}
+{"document_id":"8d0715196a3cab60","text":"Try a different prompt if the reviewer asks for explicit citations.","triples":[]}
+{"document_id":"3a87c163f38ca267","text":"Record the duration of a manual check and of an assisted check.","triples":[]}
+{"document_id":"1bab382864d2fc6f","text":"For each paragraph, underline one potentially ambiguous abbreviation.","triples":[]}
+{"document_id":"4c6469f666862af6","text":"Contents\n- Data provenance\n- Validation protocol\n- Acknowledgments","triples":[]}
+{"document_id":"3848118e0db9169c","text":"Trial materials: short passages, extraction forms, timing sheets.","triples":[]}
+{"document_id":"c23afaec7d92ac5c","text":"Supplementary notes on version tags and labels","triples":[]}
+{"document_id":"15e0cb661084d6ee","text":"Reading list\n1. Abstractive summarization\n2. Information compression\n3. Terminology alignment","triples":[]}
+{"document_id":"951409ba70be5e33","text":"Possible error categories: transposed pairs; conflicting dates; citation drift.","triples":[]}
+{"document_id":"2331ad729f2bd50f","text":"Working title: Efficient Review of Structured Claims","triples":[]}
+{"document_id":"4fcc17a4f6c0dc50","text":"Under consideration: shared annotation form or separate reviewer sheets.","triples":[]}
+{"document_id":"6df7167f4ca492cc","text":"Workshop topics\nPanel on evaluation criteria\nRoundtable on dataset access","triples":[]}
