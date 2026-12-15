@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wikontic Lite — проверка фактов</title>
+  <style>
+    body { font: 1rem/1.5 system-ui, sans-serif; max-width: 64rem; margin: 2rem auto; padding: 0 1rem; }
+    main { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 1.5rem; }
+    label { display: block; margin-bottom: .5rem; }
+    input:not([type=checkbox]), textarea { display: block; width: 100%; box-sizing: border-box; font: inherit; }
+    textarea { min-height: 12rem; }
+    output { display: block; min-height: 3rem; padding: .5rem 0; }
+    fieldset { margin: 0 0 .75rem; border: 1px solid #999; }
+    button { font: inherit; margin: .15rem 0; }
+    blockquote { margin: .5rem 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .quote { border-inline-start: .2rem solid #999; padding-inline-start: .5rem; }
+  </style>
+</head>
+<body>
+  <h1>Wikontic Lite</h1>
+  <p>Извлеките факты из английского текста или добавьте их вручную. Сверьте каждую связь с источником перед экспортом.</p>
+  <main>
+    <section>
+      <h2>Источник</h2>
+      <label>Идентификатор <input id="document-id" maxlength="128" value="demo-001"></label>
+      <label>Текст <textarea id="source" maxlength="16384"></textarea></label>
+      <button id="extract" type="button">Извлечь факты</button>
+      <output id="status" role="status" aria-live="polite"></output>
+    </section>
+    <section>
+      <h2>Факты</h2>
+      <div id="facts"></div>
+      <button id="add" type="button">Добавить факт</button>
+      <button id="export" type="button">Скачать JSON</button>
+    </section>
+  </main>
+  <template id="fact">
+    <fieldset>
+      <legend>Связь</legend>
+      <label>Субъект <input data-field="subject"></label>
+      <label>Предикат <input data-field="predicate"></label>
+      <label>Объект <input data-field="object"></label>
+      <div class="quote"><blockquote></blockquote></div>
+      <button class="locate" type="button">Показать цитату</button>
+      <button class="cite" type="button">Взять выделение из текста</button>
+      <label><input class="confirmed" type="checkbox"> Проверен</label>
+      <button class="remove" type="button">Удалить</button>
+    </fieldset>
+  </template>
+  <script>
+    const source = document.querySelector("#source");
+    const documentId = document.querySelector("#document-id");
+    const status = document.querySelector("#status");
+    const facts = document.querySelector("#facts");
+    const template = document.querySelector("#fact");
+    const extractButton = document.querySelector("#extract");
+    const addButton = document.querySelector("#add");
+    const exportButton = document.querySelector("#export");
+    const evidence = new WeakMap();
+
+    function currentDocument() {
+      return {document_id: documentId.value, text: source.value};
+    }
+
+    function addFact(fact = {}) {
+      const card = template.content.firstElementChild.cloneNode(true);
+      const confirmed = card.querySelector(".confirmed");
+      for (const input of card.querySelectorAll("[data-field]")) {
+        input.value = fact[input.dataset.field] || "";
+        input.addEventListener("input", () => { confirmed.checked = false; });
+      }
+
+      function setCitation(citation) {
+        evidence.set(card, citation);
+        card.querySelector("blockquote").textContent = citation?.text || "Цитата не выбрана";
+        confirmed.checked = false;
+      }
+
+      setCitation(fact.evidence);
+      card.querySelector(".locate").onclick = () => {
+        const citation = evidence.get(card);
+        const characters = Array.from(source.value);
+        if (!citation || characters.slice(citation.start, citation.end).join("") !== citation.text) {
+          status.textContent = "Цитата не совпадает с текущим текстом. Выделите её заново.";
+          return;
+        }
+        source.focus();
+        source.setSelectionRange(
+          characters.slice(0, citation.start).join("").length,
+          characters.slice(0, citation.end).join("").length
+        );
+      };
+      card.querySelector(".cite").onclick = () => {
+        const {selectionStart, selectionEnd, value} = source;
+        const quote = value.slice(selectionStart, selectionEnd);
+        if (!quote.trim()) {
+          status.textContent = "Сначала выделите нужный фрагмент в исходном тексте.";
+          return;
+        }
+        const start = Array.from(value.slice(0, selectionStart)).length;
+        setCitation({text: quote, start, end: start + Array.from(quote).length});
+        status.textContent = "Цитата обновлена.";
+      };
+      card.querySelector(".remove").onclick = () => card.remove();
+      facts.append(card);
+    }
+
+    async function post(path, payload) {
+      const response = await fetch(path, {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(payload),
+        signal: AbortSignal.timeout(40000)
+      });
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error.message);
+      }
+      return response;
+    }
+
+    async function run(action) {
+      source.readOnly = documentId.readOnly = true;
+      extractButton.disabled = addButton.disabled = exportButton.disabled = true;
+      facts.inert = true;
+      try {
+        await action();
+      } catch (error) {
+        status.textContent = error.message;
+      } finally {
+        facts.inert = false;
+        source.readOnly = documentId.readOnly = false;
+        extractButton.disabled = addButton.disabled = exportButton.disabled = false;
+      }
+    }
+
+    source.addEventListener("input", () => {
+      for (const checkbox of facts.querySelectorAll(".confirmed")) checkbox.checked = false;
+    });
+    addButton.onclick = () => addFact();
+    extractButton.onclick = () => run(async () => {
+      if (facts.children.length && !confirm("Заменить текущий список новыми предсказаниями?")) return;
+      status.textContent = "Извлекаем факты…";
+      const result = await (await post("/extract", currentDocument())).json();
+      facts.replaceChildren();
+      result.triples.forEach(addFact);
+      status.textContent = result.triples.length
+        ? `Предложено фактов: ${result.triples.length}. Проверьте связи и цитаты.`
+        : "Модель не предложила фактов. Можно добавить связи вручную.";
+    });
+    exportButton.onclick = () => run(async () => {
+      if (facts.querySelector(".confirmed:not(:checked)")) {
+        throw new Error("Проверьте все оставленные факты перед экспортом.");
+      }
+      const triples = Array.from(facts.children, card => {
+        const triple = Object.fromEntries(
+          Array.from(card.querySelectorAll("[data-field]"), input => [input.dataset.field, input.value])
+        );
+        return {...triple, evidence: evidence.get(card)};
+      });
+      const file = await (await post("/export", {...currentDocument(), triples})).blob();
+      const url = URL.createObjectURL(file);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "wikontic-facts.json";
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      status.textContent = "JSON готов.";
+    });
+  </script>
+</body>
+</html>
