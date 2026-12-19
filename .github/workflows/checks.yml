@@ -41,7 +41,7 @@ jobs:
       - uses: actions/setup-python@v5.6.0
         with:
           python-version: '3.12'
-      - name: Install CPU analysis dependencies
-        run: python -m pip install -r requirements-eda.txt
-      - name: Test EDA counting and grouping without local datasets
+      - name: Install CPU test dependencies
+        run: python -m pip install -r requirements-eda.txt -r requirements-serving.txt httpx==0.28.1
+      - name: Test data, inference contracts and HTTP service without CUDA
         run: python -m unittest discover -s tests -v

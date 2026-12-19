@@ -242,6 +242,60 @@ GPU или конфигурации задайте свой диапазон `--
 `train_runtime` на `62/10` для полного B1 и добавить время валидации/сохранения.
 Для повторной попытки выбирайте новый выходной каталог.
 
+## ДЗ №4: локальный сервис и нагрузочный тест
+
+Для демонстратора используется Qwen3-1.7B с адаптером `student/checkpoint-127`
+из основного прогона на 1 011 контекстах. Если адаптера нет, воспроизведите
+[обучение из ДЗ №3](reports/hw3/README.md#масштаб-корпуса-и-контроль-без-адаптера)
+с выводом в `runs/hw3/scale-1k/student`, либо передайте путь к этому чекпойнту с
+`--adapter`. Нужны `adapter_config.json`, `adapter_model.safetensors` и
+`run_config.json` уровнем выше. Веса основы загружаются по зафиксированной
+ревизии Hugging Face или из локального кеша. Для запуска нужен GPU с CUDA и BF16.
+
+```bash
+# Для нового окружения на проверенной Linux-конфигурации:
+python3.12 -m venv .venv-training
+.venv-training/bin/python -m pip install 'torch==2.8.0' \
+  -r requirements-training.txt -r requirements-serving.txt
+
+.venv-training/bin/python -m scripts.serve_hw4
+```
+
+Откройте <http://127.0.0.1:8000/> для проверки и ручного редактирования фактов,
+или отправьте запрос напрямую:
+
+```bash
+curl -sS http://127.0.0.1:8000/health
+curl -sS http://127.0.0.1:8000/extract \
+  -H 'Content-Type: application/json' \
+  --data '{"document_id":"demo-001","text":"Kite Extractor contains a span verifier."}'
+```
+
+Чтобы указать цитату вручную, выделите фрагмент в исходном тексте и нажмите
+«Взять выделение из текста» у нужного факта. Отметьте проверенные факты и скачайте
+JSON; сервер повторно проверит структуру и координаты. Пустой валидный результат
+и ошибка — разные ответы. Подробности API — на <http://127.0.0.1:8000/docs>.
+
+Для замеров остановите интерактивный сервис, чтобы освободить GPU. Скрипт сам
+запускает и останавливает отдельный процесс на порту 8001. Для повторного
+запуска укажите новый файл в `--out`:
+
+```bash
+# Синхронные волны: 1, 2 и 4 клиента.
+.venv-training/bin/python -m scripts.benchmark_hw4 \
+  --adapter runs/hw3/scale-1k/student/checkpoint-127 \
+  --out runs/hw4/benchmark.json
+
+# Поток с заданной частотой запросов в минуту, по 2 минуты на режим.
+.venv-training/bin/python -m scripts.benchmark_hw4 \
+  --adapter runs/hw3/scale-1k/student/checkpoint-127 \
+  --rates 20 40 60 --duration-seconds 120 \
+  --out runs/hw4/benchmark-fixed-rate.json
+```
+
+Результаты, архитектура и ограничения — в
+[§4 дизайн-документа](docs/ml_system_design_doc.md#4-внедрение).
+
 ## Проверки
 
 ```bash
@@ -275,10 +329,14 @@ pre-commit run --all-files
 ### CI
 
 GitHub Actions запускает проверки на push в `main`, `hw_1` и `hw_2`, а также на PR
-в эти ветки. Отдельная CPU-задача запускает unit-тесты логики EDA на небольших
-синтетических примерах. Полный EDA в CI не выполняется: для него нужны локальные
-учительские данные. Workflow не требует моделей, GPU и секретов.
-Статус конкретного запуска доступен во вкладке Actions.
+в эти ветки. Отдельная CPU-задача проверяет EDA, контракты инференса и HTTP-сервис
+с подставной моделью. Полный EDA и нагрузочный тест в CI не выполняются:
+для них нужны локальные данные или GPU. Статус запуска доступен во вкладке Actions.
+
+```bash
+python -m pip install -r requirements-eda.txt -r requirements-serving.txt httpx==0.28.1
+python -m unittest discover -s tests -v
+```
 
 ## Этапы работы
 
